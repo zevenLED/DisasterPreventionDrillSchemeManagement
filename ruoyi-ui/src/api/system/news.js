@@ -42,3 +42,11 @@ export function delNews(id) {
     method: 'delete'
   })
 }
+
+// 提交新闻文章审核
+export function submitAuditNews(id) {
+  return request({
+    url: '/system/news/submitAudit/' + id,
+    method: 'put'
+  })
+}

@@ -194,7 +194,6 @@
             type="text"
             icon="el-icon-s-promotion"
             @click="handleSubmitAudit(scope.row)"
-            v-hasPermi="['system:news:submitAudit']"
             v-if="scope.row.status === 'N'"
           >提交审核</el-button>
         </template>
@@ -238,9 +237,9 @@
         <el-form-item label="方案图" prop="coverImageUrl">
           <image-upload v-model="form.coverImageUrl"/>
         </el-form-item>
-        <!-- 负责人字段显示但不可编辑 -->
+        <!-- 负责人字段 -->
         <el-form-item label="负责人" prop="userName">
-          <el-input v-model="form.userName" placeholder="请输入负责人" :disabled="true" />
+          <el-input v-model="form.userName" placeholder="请输入负责人" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <!-- 新增时不允许选择状态，显示默认值 -->
@@ -265,7 +264,7 @@
 </template>
 
 <script>
-import { listNews, getNews, delNews, addNews, updateNews } from "@/api/system/news"
+import { listNews, getNews, delNews, addNews, updateNews, submitAuditNews } from "@/api/system/news"
 import { listCategories } from '@/api/system/categories'
 import { addEnroll } from '@/api/enroll/enroll'
 export default {
@@ -439,6 +438,8 @@ export default {
       this.reset()
       // 新增时设置默认状态为"否"（N）
       this.form.status = 'N'
+      // 自动填充当前登录用户为负责人
+      this.form.userName = this.$store.state.user.nickName || this.$store.state.user.name
       this.open = true
       this.title = "添加新闻文章"
     },
@@ -508,11 +509,8 @@ export default {
         // 显示加载提示
         this.loading = true
         
-        // 直接更新新闻状态为已提交审核，避免调用有问题的报名接口
-        return updateNews({
-          id: row.id,
-          status: 'P' // P表示提交中状态
-        })
+        // 使用专门的提交审核接口，无权限限制
+        return submitAuditNews(row.id)
       }).then(() => {
         this.$modal.msgSuccess("方案提交审核成功")
         // 刷新列表

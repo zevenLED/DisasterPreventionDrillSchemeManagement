@@ -138,4 +138,18 @@ public class NewsController extends BaseController
     {
         return toAjax(newsService.deleteNewsByIds(ids));
     }
+
+    /**
+     * 提交新闻文章审核
+     */
+    @Log(title = "新闻文章", businessType = BusinessType.UPDATE)
+    @PutMapping("/submitAudit/{id}")
+    public AjaxResult submitAudit(@PathVariable String id)
+    {
+        News news = new News();
+        news.setId(id);
+        news.setStatus("P");
+        news.setUpdateTime(new Date());
+        return toAjax(newsService.updateNews(news));
+    }
 }
